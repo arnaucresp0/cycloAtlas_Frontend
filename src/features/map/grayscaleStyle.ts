@@ -22,7 +22,6 @@ const C = {
   roadMinor: '#3a3a3a',
   building: '#333333',
   label: '#9a9a9a',
-  labelMajor: '#c4c4c4',
   halo: '#0d0d0d',
 };
 
@@ -203,17 +202,24 @@ export function buildGrayscaleStyle(): StyleSpecification {
         type: 'symbol',
         source: 'omt',
         'source-layer': 'place',
-        maxzoom: 8,
+        // Orientation from space only: once cities and borders tell you where you are
+        // (zoom ~5), country names fade out instead of sitting over your rides.
+        maxzoom: 5,
         filter: ['==', ['get', 'class'], 'country'],
         layout: {
           'text-field': name,
-          'text-font': ['Noto Sans Bold'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 1, 9, 6, 14],
+          'text-font': ['Noto Sans Regular'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 1, 8, 4, 11],
           'text-transform': 'uppercase',
-          'text-letter-spacing': 0.1,
+          'text-letter-spacing': 0.12,
           'text-max-width': 6,
         },
-        paint: { 'text-color': C.labelMajor, 'text-halo-color': C.halo, 'text-halo-width': 1.2 },
+        paint: {
+          'text-color': C.label,
+          'text-halo-color': C.halo,
+          'text-halo-width': 1,
+          'text-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.85, 5, 0],
+        },
       },
     ],
   };
