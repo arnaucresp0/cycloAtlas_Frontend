@@ -23,6 +23,8 @@ export const config = {
     glyphsUrl:
       env.VITE_MAP_GLYPHS_URL || 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   },
+  /** Mirrors the API's REGISTRATION_OPEN. When false, the operator creates accounts. */
+  registrationOpen: flag(env.VITE_REGISTRATION_OPEN, false),
   /** Serve stats and coverage from local mocks until the API's Phase 1 endpoints exist. */
   useMockStats: flag(env.VITE_USE_MOCK_STATS, true),
   maxUploadBytes: positiveNumber(env.VITE_MAX_UPLOAD_MB, 50) * 1024 * 1024,

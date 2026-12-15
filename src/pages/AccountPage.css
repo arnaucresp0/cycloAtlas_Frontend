@@ -1,0 +1,49 @@
+.account-page {
+  max-width: 44rem;
+}
+.account-page__header {
+  margin-bottom: var(--space-6);
+}
+.account-page__header h1 {
+  margin-bottom: var(--space-1);
+}
+
+.account-devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.account-devices h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.account-devices p {
+  margin: 0;
+}
+
+.device-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.device__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-weight: 600;
+}
+.device__name .badge,
+.device .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

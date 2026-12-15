@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_MAP_TILES_URL?: string;
   readonly VITE_MAP_GLYPHS_URL?: string;
   readonly VITE_USE_MOCK_STATS?: string;
+  readonly VITE_REGISTRATION_OPEN?: string;
   readonly VITE_MAX_UPLOAD_MB?: string;
 }
 

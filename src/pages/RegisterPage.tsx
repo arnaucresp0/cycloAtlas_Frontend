@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { errorMessage, isStatus } from '@/api/errors';
 import { useAuth } from '@/auth/AuthContext';
 import type { FromState } from '@/auth/guards';
+import { config } from '@/config/env';
 
 import { AuthLayout } from './AuthLayout';
 import { text } from './formData';
@@ -12,6 +13,25 @@ import { text } from './formData';
 const MIN_PASSWORD = 10;
 
 export default function RegisterPage() {
+  if (!config.registrationOpen) return <RegistrationClosed />;
+  return <RegisterForm />;
+}
+
+function RegistrationClosed() {
+  return (
+    <AuthLayout title="Accounts are by invitation">
+      <p className="muted">
+        This server doesn't take sign-ups. Ask its owner to create an account for you, then sign in
+        with the email and password they give you.
+      </p>
+      <Link to="/login" className="btn btn--block">
+        Sign in
+      </Link>
+    </AuthLayout>
+  );
+}
+
+function RegisterForm() {
   const { register } = useAuth();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);

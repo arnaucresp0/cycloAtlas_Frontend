@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { errorMessage } from '@/api/errors';
 import { useAuth } from '@/auth/AuthContext';
 import type { FromState } from '@/auth/guards';
+import { config } from '@/config/env';
 
 import { AuthLayout } from './AuthLayout';
 import { text } from './formData';
@@ -54,12 +55,18 @@ export default function LoginPage() {
           {pending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
-      <p className="auth__switch muted">
-        New here?{' '}
-        <Link to="/register" state={location.state as FromState | null}>
-          Create an account
-        </Link>
-      </p>
+      {config.registrationOpen ? (
+        <p className="auth__switch muted">
+          New here?{' '}
+          <Link to="/register" state={location.state as FromState | null}>
+            Create an account
+          </Link>
+        </p>
+      ) : (
+        <p className="auth__switch muted">
+          Accounts are by invitation. Ask the server owner for one.
+        </p>
+      )}
     </AuthLayout>
   );
 }

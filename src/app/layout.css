@@ -39,6 +39,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 14rem;
+  text-decoration: none;
 }
 .topbar__logout {
   min-height: 2.25rem;
@@ -74,6 +75,14 @@
 }
 
 /* Phones: the nav becomes an app-style bottom tab bar. */
+.topbar__name:hover,
+.topbar__name.active {
+  color: var(--text);
+}
+.tabs__link--mobile-only {
+  display: none; /* the phone tab bar's .tabs__link { display: grid } shows it again */
+}
+
 @media (max-width: 640px) {
   /* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
   .topbar {
