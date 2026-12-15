@@ -1,0 +1,29 @@
+.auth {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--space-6) + var(--safe-top)) var(--space-4) var(--space-6);
+  background: radial-gradient(ellipse at 50% 120%, #1c1c1c 0, #000 60%);
+}
+.auth__panel {
+  width: 100%;
+  max-width: 24rem;
+}
+.auth__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: var(--space-4);
+}
+.auth__stripe {
+  display: block;
+  width: 3rem;
+  margin-bottom: var(--space-5);
+  border-radius: 2px;
+}
+.auth__switch {
+  margin-top: var(--space-5);
+  text-align: center;
+}
