@@ -1,0 +1,54 @@
+.home__hero {
+  position: relative;
+  height: clamp(22rem, 68vh, 46rem);
+}
+.home__hero-fallback {
+  height: 100%;
+  background: radial-gradient(circle at 50% 45%, #1e1e1e 0 26%, #000 27%);
+}
+.home__hero-caption {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.home__stripe {
+  width: 2.25rem;
+  border-radius: 2px;
+}
+
+/* The dashboard docks under the globe, overlapping its lower edge. */
+.home__dock {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max);
+  margin: calc(-1 * var(--space-7) - 1rem) auto 0;
+  padding: 0 var(--space-4) var(--space-6);
+}
+.home__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .home__hero {
+    height: 58vh;
+  }
+  /* Decorative; on phones it would collide with the map attribution. */
+  .home__hero-caption {
+    display: none;
+  }
+  .home__dock {
+    margin-top: calc(-1 * var(--space-6));
+    padding: 0 var(--space-3) var(--space-5);
+  }
+  .home__actions .btn {
+    flex: 1;
+  }
+}
