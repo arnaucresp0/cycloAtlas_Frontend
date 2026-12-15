@@ -25,6 +25,8 @@ export const config = {
   },
   /** Mirrors the API's REGISTRATION_OPEN. When false, the operator creates accounts. */
   registrationOpen: flag(env.VITE_REGISTRATION_OPEN, false),
+  /** Dev only: answer every API call from the in-browser fake in src/mocks. */
+  mockApi: env.DEV && flag(env.VITE_MOCK_API, false),
   /** Serve stats and coverage from local mocks until the API's Phase 1 endpoints exist. */
   useMockStats: flag(env.VITE_USE_MOCK_STATS, true),
   maxUploadBytes: positiveNumber(env.VITE_MAX_UPLOAD_MB, 50) * 1024 * 1024,

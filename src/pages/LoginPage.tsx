@@ -67,6 +67,11 @@ export default function LoginPage() {
           Accounts are by invitation. Ask the server owner for one.
         </p>
       )}
+      {config.mockApi && (
+        <p className="alert" role="note">
+          Mock API: any email and password signs you in.
+        </p>
+      )}
     </AuthLayout>
   );
 }
