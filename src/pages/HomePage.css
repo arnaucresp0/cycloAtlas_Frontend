@@ -1,54 +1,45 @@
-.home__hero {
+/* The Atlas fills the screen under the top bar (and above the phone tab bar). */
+.atlas {
   position: relative;
-  height: clamp(22rem, 68vh, 46rem);
+  height: calc(100dvh - var(--header-h) - var(--safe-top));
+  overflow: hidden;
 }
-.home__hero-fallback {
-  height: 100%;
-  background: radial-gradient(circle at 50% 45%, #1e1e1e 0 26%, #000 27%);
-}
-.home__hero-caption {
+.atlas .globe-map {
   position: absolute;
-  top: var(--space-5);
-  left: var(--space-5);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  pointer-events: none;
+  inset: 0;
 }
-.home__stripe {
-  width: 2.25rem;
-  border-radius: 2px;
+.atlas__fallback {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #1e1e1e 0 24%, #000 25%);
 }
 
-/* The dashboard docks under the globe, overlapping its lower edge. */
-.home__dock {
-  position: relative;
+/* The dashboard floats over the bottom of the map; only the box itself takes input. */
+.atlas__dock {
+  position: absolute;
   z-index: 1;
-  max-width: var(--content-max);
-  margin: calc(-1 * var(--space-7) - 1rem) auto 0;
-  padding: 0 var(--space-4) var(--space-6);
+  left: 50%;
+  bottom: var(--space-5);
+  width: min(var(--content-max), calc(100% - 2 * var(--space-4)));
+  transform: translateX(-50%);
 }
-.home__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  flex-wrap: wrap;
+.atlas__details {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.atlas__details:hover {
+  text-decoration: underline;
 }
 
-@media (max-width: 560px) {
-  .home__hero {
-    height: 58vh;
+@media (max-width: 640px) {
+  .atlas {
+    height: calc(100dvh - var(--header-h) - var(--safe-top) - var(--tabbar-h) - var(--safe-bottom));
   }
-  /* Decorative; on phones it would collide with the map attribution. */
-  .home__hero-caption {
-    display: none;
-  }
-  .home__dock {
-    margin-top: calc(-1 * var(--space-6));
-    padding: 0 var(--space-3) var(--space-5);
-  }
-  .home__actions .btn {
-    flex: 1;
+  .atlas__dock {
+    bottom: var(--space-3);
+    width: calc(100% - 2 * var(--space-3));
   }
 }

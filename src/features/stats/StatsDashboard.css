@@ -116,3 +116,35 @@
     font-size: 0.65rem;
   }
 }
+
+/* Docked over the Atlas map: always one row, smaller figures. */
+.stats-dashboard--compact .stats-dashboard__header {
+  padding: var(--space-2) var(--space-4);
+}
+.stats-dashboard--compact .stats-dashboard__grid {
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+}
+.stats-dashboard--compact .metric-card {
+  padding: var(--space-3) var(--space-4);
+  gap: var(--space-1);
+}
+.stats-dashboard--compact .metric-card__value {
+  min-height: 2rem;
+}
+.stats-dashboard--compact .metric-card__number {
+  font-size: clamp(1.35rem, 4.2vw, 2.1rem);
+}
+.stats-dashboard--compact .metric-card__unit {
+  font-size: 0.85rem;
+}
+.stats-dashboard--compact .metric-card__label {
+  font-size: 0.68rem;
+}
+@media (max-width: 560px) {
+  .stats-dashboard--compact .metric-card {
+    padding: var(--space-3);
+  }
+  .stats-dashboard--compact .metric-card__label {
+    letter-spacing: 0.04em;
+  }
+}

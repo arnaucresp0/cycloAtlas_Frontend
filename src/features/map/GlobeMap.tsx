@@ -1,7 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './GlobeMap.css';
 
-import type { FeatureCollection } from 'geojson';
 import {
   AttributionControl,
   Map as MapLibreMap,
@@ -11,20 +10,21 @@ import {
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { computeBbox } from '@/lib/geo';
+import { type Bbox, computeBbox } from '@/lib/geo';
 
 import { addCoverageLayers, setCoverageData } from './coverageLayers';
+import { type FramePadding, spaceZoom, useGlobeTour } from './globeTour';
 import { buildGrayscaleStyle } from './grayscaleStyle';
-import { type FramePadding, spaceZoom, useGlobeChoreography } from './useGlobeChoreography';
+import type { Zones } from './zones';
 
 export interface GlobeMapProps {
-  /** `hero`: non-interactive, auto-rotating. `explore`: pan/zoom, framed once on the area. */
-  mode: 'hero' | 'explore';
-  coverage?: FeatureCollection;
-  /** Space kept clear of the framed area, e.g. under the docked dashboard. */
+  /** Your coverage as coloured zones. `undefined` while loading: the tour waits for it. */
+  zones?: Zones;
+  /** Space kept clear of framed areas, e.g. under the docked dashboard. */
   framePadding?: FramePadding;
+  /** Frame this area first instead of playing the intro. */
+  initialFocus?: Bbox | null;
   className?: string;
-  ariaLabel?: string;
 }
 
 // MapLibre 6 locates its worker with a runtime-computed URL that bundlers can't see, so the
@@ -40,24 +40,26 @@ function supportsWebGL(): boolean {
   }
 }
 
-const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
-const DEFAULT_PADDING: FramePadding = { top: 48, right: 48, bottom: 48, left: 48 };
+const EMPTY: Zones = { type: 'FeatureCollection', features: [] };
+const DEFAULT_PADDING: FramePadding = { top: 64, right: 64, bottom: 64, left: 64 };
 
+/**
+ * The Atlas globe: a grayscale MapLibre globe with your zones, always interactive. It tours
+ * by itself (intro and resting animation) until you grab it; see globeTour.ts.
+ */
 export default function GlobeMap({
-  mode,
-  coverage,
+  zones,
   framePadding = DEFAULT_PADDING,
+  initialFocus,
   className,
-  ariaLabel = 'Globe showing the area you have ridden',
 }: GlobeMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // No WebGL (old device, disabled GPU): show a static fallback instead of a blank box.
   const [failed, setFailed] = useState(() => !supportsWebGL());
-  const data = coverage ?? EMPTY;
+  const data = zones ?? EMPTY;
   const bbox = useMemo(() => computeBbox(data), [data]);
 
-  // Create the map once per mode. Data updates go through setData below.
   useEffect(() => {
     const container = containerRef.current;
     if (!container || failed) return;
@@ -68,7 +70,6 @@ export default function GlobeMap({
         style: buildGrayscaleStyle(),
         center: [0, 20],
         zoom: spaceZoom(container.clientWidth, container.clientHeight),
-        interactive: mode === 'explore',
         attributionControl: false,
         maxPitch: 60,
       });
@@ -76,14 +77,9 @@ export default function GlobeMap({
       queueMicrotask(() => setFailed(true));
       return;
     }
-    // In the hero the bottom edge sits under the docked dashboard, so credit goes top-right.
-    instance.addControl(
-      new AttributionControl({ compact: true }),
-      mode === 'hero' ? 'top-right' : 'bottom-right',
-    );
-    if (mode === 'explore') {
-      instance.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
-    }
+    instance.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
+    // Bottom-right; pages with a docked panel lift it above with --map-bottom-inset.
+    instance.addControl(new AttributionControl({ compact: true }), 'bottom-right');
     instance.on('load', () => {
       addCoverageLayers(instance, EMPTY);
       setMap(instance);
@@ -95,23 +91,45 @@ export default function GlobeMap({
       setMap(null);
       instance.remove();
     };
-  }, [mode, failed]);
+  }, [failed]);
 
   useEffect(() => {
     if (map) setCoverageData(map, data);
   }, [map, data]);
 
-  // Explore: frame the area once it is known.
-  useEffect(() => {
-    if (!map || mode !== 'explore' || !bbox) return;
-    map.fitBounds(bbox, { padding: DEFAULT_PADDING, maxZoom: 11, duration: 1200 });
-  }, [map, mode, bbox]);
-
-  useGlobeChoreography(map, { bbox, padding: framePadding, enabled: mode === 'hero' });
+  const tour = useGlobeTour(map, {
+    bbox,
+    padding: framePadding,
+    ready: map !== null && zones !== undefined,
+    initialFocus,
+  });
 
   return (
-    <div className={['globe-map', `globe-map--${mode}`, className].filter(Boolean).join(' ')}>
-      <div ref={containerRef} className="globe-map__canvas" role="img" aria-label={ariaLabel} />
+    <div className={['globe-map', className].filter(Boolean).join(' ')}>
+      <div
+        ref={containerRef}
+        className="globe-map__canvas"
+        role="application"
+        aria-label="Globe with the areas you have ridden. Drag to move, scroll or pinch to zoom."
+      />
+      {!failed && (
+        <div className="globe-map__tools">
+          {tour.touring ? (
+            <span className="globe-map__hint">Drag the globe to explore</span>
+          ) : (
+            <>
+              {bbox && (
+                <button type="button" className="btn btn--ghost" onClick={() => tour.frame()}>
+                  Frame my rides
+                </button>
+              )}
+              <button type="button" className="btn btn--ghost" onClick={tour.play}>
+                Play tour
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {failed && (
         <div className="globe-map__fallback">
           <p className="muted">Your browser can't display the 3D map (WebGL unavailable).</p>

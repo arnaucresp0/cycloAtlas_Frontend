@@ -119,32 +119,6 @@
 }
 
 /* Interactive map page fills the space under the top bar. */
-.map-page {
-  position: relative;
-  min-height: calc(100dvh - var(--header-h) - var(--safe-top));
-}
-.map-page .globe-map {
-  position: absolute;
-  inset: 0;
-}
-.map-page__legend {
-  position: absolute;
-  left: var(--space-4);
-  bottom: var(--space-6);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.85rem;
-}
-@media (max-width: 640px) {
-  .map-page {
-    min-height: calc(
-      100dvh - var(--header-h) - var(--safe-top) - var(--tabbar-h) - var(--safe-bottom)
-    );
-  }
-}
-
 .reload-prompt {
   position: fixed;
   z-index: 20;

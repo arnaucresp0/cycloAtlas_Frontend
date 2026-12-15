@@ -1,41 +1,77 @@
 import './HomePage.css';
 
-import { lazy, Suspense } from 'react';
-import { Link } from 'react-router';
+import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 
-import { useCoverage } from '@/features/stats/hooks';
+import { summarizeZones } from '@/features/map/zones';
+import { useZones } from '@/features/stats/hooks';
 import { StatsDashboard } from '@/features/stats/StatsDashboard';
 
 const GlobeMap = lazy(() => import('@/features/map/GlobeMap'));
 
-// Keep the framed area clear of the dashboard that overlaps the bottom of the hero.
-const HERO_PADDING = { top: 64, right: 48, bottom: 140, left: 48 };
+/** Navigation state the Data page sends to show one zone on the map. */
+export interface AtlasState {
+  focusZone?: number;
+}
 
+const SIDE_PADDING = 56;
+// Room for the map credit, which sits just above the dock.
+const GAP_ABOVE_DOCK = 56;
+
+/**
+ * The Atlas: your zones on a globe that tours by itself and that you can grab at any time,
+ * with the headline numbers docked at the bottom.
+ */
 export default function HomePage() {
-  const coverage = useCoverage();
+  const { zones } = useZones();
+  const location = useLocation();
+  const focusZone = (location.state as AtlasState | null)?.focusZone;
+
+  // Keep framed areas clear of the docked dashboard, whatever its height on this screen.
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [dockHeight, setDockHeight] = useState(160);
+  useEffect(() => {
+    const el = dockRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setDockHeight(Math.round(entry.borderBoxSize[0]?.blockSize ?? el.offsetHeight));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const padding = useMemo(
+    () => ({
+      top: 72,
+      right: SIDE_PADDING,
+      bottom: dockHeight + GAP_ABOVE_DOCK,
+      left: SIDE_PADDING,
+    }),
+    [dockHeight],
+  );
+
+  const initialFocus = useMemo(() => {
+    if (!zones || focusZone === undefined) return null;
+    return summarizeZones(zones).find((z) => z.zone === focusZone)?.bbox ?? null;
+  }, [zones, focusZone]);
 
   return (
-    <div className="home">
-      <section className="home__hero" aria-label="Your coverage on the globe">
-        <Suspense fallback={<div className="home__hero-fallback" />}>
-          <GlobeMap mode="hero" coverage={coverage.data} framePadding={HERO_PADDING} />
-        </Suspense>
-        <div className="home__hero-caption">
-          <span className="uci-stripe home__stripe" aria-hidden />
-          <span className="eyebrow">Conquered territory</span>
-        </div>
-      </section>
-
-      <div className="home__dock">
-        <StatsDashboard />
-        <div className="home__actions">
-          <Link to="/map" className="btn btn--ghost">
-            Explore your map
-          </Link>
-          <Link to="/connect" className="btn">
-            Connect your rides
-          </Link>
-        </div>
+    <div
+      className="atlas"
+      style={{ '--map-bottom-inset': `${dockHeight + 28}px` } as CSSProperties}
+    >
+      <Suspense fallback={<div className="atlas__fallback" />}>
+        <GlobeMap zones={zones} framePadding={padding} initialFocus={initialFocus} />
+      </Suspense>
+      <div className="atlas__dock" ref={dockRef}>
+        <StatsDashboard
+          compact
+          action={
+            <Link to="/data" className="atlas__details">
+              Your data →
+            </Link>
+          }
+        />
       </div>
     </div>
   );

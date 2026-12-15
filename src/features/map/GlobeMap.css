@@ -11,12 +11,37 @@
   inset: 0;
 }
 
-/* The hero is decoration: let page scrolling and taps pass straight through on mobile. */
-.globe-map--hero .globe-map__canvas {
-  pointer-events: none;
+/* Keep bottom controls (the map credit) above whatever a page docks over the map. */
+.globe-map .maplibregl-ctrl-bottom-right,
+.globe-map .maplibregl-ctrl-bottom-left {
+  bottom: var(--map-bottom-inset, 0px);
 }
-.globe-map--hero .maplibregl-ctrl-attrib {
-  pointer-events: auto;
+
+/* Tour status and camera buttons, top-left over the map. */
+.globe-map__tools {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: calc(100% - 6rem); /* clear of the zoom controls */
+}
+.globe-map__tools .btn {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.85rem;
+}
+.globe-map__hint {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--gray-700);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
 }
 
 .globe-map__fallback {
