@@ -1,0 +1,118 @@
+/* Black-and-white dashboard box, docked under the globe hero. */
+.stats-dashboard {
+  background: var(--gray-0);
+  color: var(--white);
+  border: 1px solid var(--white);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.stats-dashboard__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--gray-300);
+}
+.stats-dashboard__header .eyebrow {
+  margin: 0;
+  flex: 1;
+}
+.stats-dashboard__updated {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.stats-dashboard__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/*
+ * auto-fit grid: three cards today, room for v2's cities / roads / cols without a layout
+ * change. Cards are separated by 1px hairlines drawn by the grid gap.
+ */
+.stats-dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--gray-300);
+}
+
+.metric-card {
+  background: var(--gray-0);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+.metric-card__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-600);
+}
+.metric-card__value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+}
+.metric-card__number {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.metric-card__unit {
+  font-size: 1rem;
+  color: var(--gray-700);
+}
+.metric-card__skeleton {
+  display: block;
+  width: 7rem;
+  height: 2.25rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--gray-200), var(--gray-300), var(--gray-200));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metric-card__skeleton {
+    animation: none;
+  }
+}
+
+/* On phones the three core cards sit in a compact row of three. */
+@media (max-width: 560px) {
+  .stats-dashboard__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .metric-card {
+    padding: var(--space-4) var(--space-3);
+  }
+  .metric-card__value {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    min-height: 0;
+  }
+  .metric-card__number {
+    font-size: 1.5rem;
+  }
+  .metric-card__unit {
+    font-size: 0.8rem;
+  }
+  .metric-card__label {
+    font-size: 0.65rem;
+  }
+}
