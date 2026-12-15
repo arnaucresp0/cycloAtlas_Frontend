@@ -108,11 +108,22 @@ When the API runs on a different origin, add the web origin to the API's `CORS_O
   and "Play tour" sit top-left. With `prefers-reduced-motion` there's no tour: it frames
   your zones once. Country names are small and fade out by zoom 5, where city names take
   over. The old `/map` URL redirects here.
-- **Zones:** each separate polygon of your coverage is a zone, painted in one UCI colour
-  in a fixed order (blue, red, yellow, green, black) and numbered on the map from zoom 6.
-  The order was checked for colour-blind readers on the dark basemap; red and green are
-  close for deuteranopes, hence the numbers. Black can't show on dark land, so it comes
-  last and gets a light edge. See `features/map/zones.ts`.
+- **Zones:** each separate polygon of your coverage is a zone, identified by its **name**
+  (on the map from zoom 5 and in the Data page), chosen by size:
+  - under 1,000 km²: the main town or village, "Figueres (Spain)";
+  - under 10,000 km²: the district, "Vallès Oriental (Spain)";
+  - larger: the part of the region it covers, "South Catalonia (Spain)".
+
+  Missing names fall back to the next level, then to coordinates; repeated names get a
+  number. Zones are painted in the UCI colours blue, red, yellow, green, repeating after
+  four (the name, not the colour, tells them apart). Black is left out because the dark
+  world would swallow it. On the light map, yellow zones get a darker gold edge, since UCI
+  yellow is almost invisible on light land. See `features/map/zones.ts`.
+
+- **Light and dark:** the sun/moon button in the top bar (and on the sign-in screens)
+  switches the whole app, map included, between dark (the default) and light. The
+  choice is remembered per device and applied before the first paint. The map swaps its
+  style in place, so the camera and the tour carry on.
 - **Dashboard:** a black-and-white box docked over the bottom of the Atlas, with area
   (km²), total distance (km) and countries, linking to the Data page.
 - **Data (`/data`):** coverage figures and a list of zones (colour, number, area, share,
@@ -206,11 +217,33 @@ These pieces can't be finished in this repo until the backend exposes them:
 | -------------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
 | Stats (km², km, countries) | Not yet exposed (backend roadmap, Phase 1)          | `VITE_USE_MOCK_STATS=true` serves sample data, labelled "Sample data" |
 | Coverage geometry          | Not yet exposed (Phase 1)                           | Mock polygons in `features/map/mockCoverage.ts`                       |
+| Zone names                 | Not yet exposed (with coverage, Phase 1)            | Named sample zones; the contract is below                             |
 | Garmin                     | Adapter stub only; no `/integrations/garmin` routes | Disabled button that explains why and suggests uploading FIT files    |
 
 When an endpoint ships: run `npm run gen:api:backend`, implement the matching `fetch*FromApi`
 in `features/stats/statsApi.ts` (or mirror `StravaCard` for Garmin), and set
 `VITE_USE_MOCK_STATS=false`. Components stay the same.
+
+**Zone names, what the client expects from the coverage endpoint.** One GeoJSON feature per
+zone, whose `properties` carry the places it overlaps (`ZoneNaming` in
+`features/map/zones.ts`); the client picks which to show by the zone's size:
+
+```json
+{
+  "place": "Tortosa",
+  "district": "Baix Ebre",
+  "region": "Catalonia",
+  "regionPart": "south",
+  "country": "Spain"
+}
+```
+
+`place` is the main town or village inside the zone. `district` and `region` are the
+administrative areas containing most of it (e.g. comarca/county and autonomous community/
+state). `regionPart` is where the zone sits in `region` (`north`, `south`, `east`, `west`,
+`central`, `northeast`…), and only matters for region-sized zones. The backend has
+PostGIS and the geometry, so it's the natural place to compute these, from OSM admin
+boundaries and places. Every field is optional.
 
 ## Toolchain notes
 
