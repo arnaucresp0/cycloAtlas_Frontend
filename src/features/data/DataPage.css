@@ -78,14 +78,6 @@
   margin: 0;
   font-weight: 600;
 }
-.zone__color {
-  margin-left: var(--space-2);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-subtle);
-}
 .zone__share {
   height: 4px;
   border-radius: 2px;

@@ -1,9 +1,11 @@
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 
+import type { ZoneNaming } from './zones';
+
 /**
  * Placeholder "conquered area" until the API computes real coverage (backend Phase 1).
  * Organic blobs generated deterministically, so the hero looks plausible and stable.
- * Five zones, so every UCI colour shows up.
+ * Six zones: small, medium and region-sized names, and the colours repeating after four.
  */
 
 function seeded(seed: number): () => number {
@@ -18,8 +20,9 @@ function blob(
   [lon, lat]: [number, number],
   radiusKm: number,
   seed: number,
+  naming: ZoneNaming,
   points = 64,
-): Feature<Polygon> {
+): Feature<Polygon, ZoneNaming> {
   const rand = seeded(seed);
   // A few low-frequency harmonics give a natural, non-spiky outline.
   const harmonics = Array.from({ length: 4 }, (_, i) => ({
@@ -37,17 +40,54 @@ function blob(
     ring.push([lon + (r * Math.cos(t)) / kmPerDegLon, lat + (r * Math.sin(t)) / kmPerDegLat]);
   }
   ring.push(ring[0]!);
-  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
+  return {
+    type: 'Feature',
+    properties: naming,
+    geometry: { type: 'Polygon', coordinates: [ring] },
+  };
 }
 
-export const mockCoverage: FeatureCollection<Polygon> = {
+export const mockCoverage: FeatureCollection<Polygon, ZoneNaming> = {
   type: 'FeatureCollection',
+  // Kept apart on purpose: real coverage is a union, so its parts never overlap. The names
+  // are what the API is expected to send (see ZoneNaming), covering all three name sizes.
   features: [
-    // Kept apart on purpose: real coverage is a union, so its parts never overlap.
-    blob([2.3, 41.9], 34, 7), // Catalan pre-coastal range
-    blob([3.05, 42.3], 13, 11), // Empordà
-    blob([1.65, 42.38], 13, 23), // Pre-Pyrenees
-    blob([2.25, 42.72], 11, 31), // Roussillon (France)
-    blob([2.95, 39.62], 24, 5), // Mallorca
+    blob([2.3, 41.9], 34, 7, {
+      place: 'Granollers',
+      district: 'Vallès Oriental',
+      region: 'Catalonia',
+      country: 'Spain',
+    }),
+    blob([3.05, 42.3], 13, 11, {
+      place: 'Figueres',
+      district: 'Alt Empordà',
+      region: 'Catalonia',
+      country: 'Spain',
+    }),
+    blob([1.48, 42.33], 13, 23, {
+      place: "La Seu d'Urgell",
+      district: 'Alt Urgell',
+      region: 'Catalonia',
+      country: 'Spain',
+    }),
+    blob([2.42, 42.62], 11, 31, {
+      place: 'Prades',
+      district: 'Pyrénées-Orientales',
+      region: 'Occitanie',
+      country: 'France',
+    }),
+    blob([2.95, 39.62], 24, 5, {
+      place: 'Palma',
+      district: 'Mallorca',
+      region: 'Balearic Islands',
+      country: 'Spain',
+    }),
+    blob([0.3, 41.2], 58, 41, {
+      place: 'Tortosa',
+      district: 'Baix Ebre',
+      region: 'Catalonia',
+      regionPart: 'south',
+      country: 'Spain',
+    }),
   ],
 };

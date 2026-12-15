@@ -83,13 +83,11 @@ function CoverageSection() {
               <li key={z.zone} className="zone">
                 <span
                   className="zone__swatch"
-                  style={{ background: z.fill, borderColor: z.outline }}
+                  style={{ background: z.fill, borderColor: z.edge }}
                   aria-hidden
                 />
                 <div className="zone__body">
-                  <p className="zone__name">
-                    Zone {z.zone} <span className="zone__color">{z.colorName}</span>
-                  </p>
+                  <p className="zone__name">{z.name}</p>
                   <div className="zone__share" aria-hidden>
                     <span style={{ width: `${Math.max(share * 100, 1)}%` }} />
                   </div>
