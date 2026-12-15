@@ -58,6 +58,111 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Refresh
+     * @description Exchange a refresh token for a new access token **and a new refresh token**.
+     *
+     *     Each refresh token works once. Presenting a used one revokes the whole session, so a
+     *     client must never send two refreshes in parallel (serialize them, e.g. one in-flight
+     *     promise shared across tabs).
+     */
+    post: operations['auth_refresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Logout
+     * @description End this device's session. Works with the refresh token (cookie or body) or the
+     *     access token; always succeeds and clears the cookie.
+     */
+    post: operations['auth_logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Logout All
+     * @description End every session of the current user, on every device (this one included).
+     */
+    post: operations['auth_logout_all'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Sessions
+     * @description Active sessions (devices) of the current user.
+     */
+    get: operations['auth_list_sessions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/sessions/{session_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Revoke Session
+     * @description Log out one specific device of the current user.
+     */
+    delete: operations['auth_revoke_session'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/users/me': {
     parameters: {
       query?: never;
@@ -457,6 +562,21 @@ export interface components {
       email: string;
       /** Password */
       password: string;
+      /**
+       * Refresh Token Transport
+       * @description `cookie` (browsers, recommended): the refresh token is set as an httpOnly cookie that JavaScript cannot read. `body`: returned in the response, for native/mobile clients that keep it in secure OS storage.
+       * @default cookie
+       * @enum {string}
+       */
+      refresh_token_transport: 'cookie' | 'body';
+    };
+    /** RefreshRequest */
+    RefreshRequest: {
+      /**
+       * Refresh Token
+       * @description Only for the `body` transport; browsers send the cookie instead.
+       */
+      refresh_token?: string | null;
     };
     /** RegisterRequest */
     RegisterRequest: {
@@ -469,6 +589,38 @@ export interface components {
       password: string;
       /** Display Name */
       display_name?: string | null;
+    };
+    /** SessionRead */
+    SessionRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Last Used At
+       * Format: date-time
+       */
+      last_used_at: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** User Agent */
+      user_agent: string | null;
+      /** Ip */
+      ip: string | null;
+      /**
+       * Current
+       * @description The session making this request
+       */
+      current: boolean;
     };
     /** StravaExchange */
     StravaExchange: {
@@ -511,6 +663,17 @@ export interface components {
        * @description Seconds until the access token expires
        */
       expires_in: number;
+      /**
+       * Refresh Token
+       * @description Present only with the `body` transport
+       */
+      refresh_token?: string | null;
+      /**
+       * Refresh Expires At
+       * Format: date-time
+       * @description When the refresh token expires
+       */
+      refresh_expires_at: string;
     };
     /** UploadAccepted */
     UploadAccepted: {
@@ -633,6 +796,144 @@ export interface operations {
         content: {
           'application/json': components['schemas']['TokenResponse'];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  auth_refresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest'] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+      /** @description Refresh token missing, invalid, expired or reused */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  auth_logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest'] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  auth_logout_all: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  auth_list_sessions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionRead'][];
+        };
+      };
+    };
+  };
+  auth_revoke_session: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

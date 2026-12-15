@@ -17,7 +17,8 @@
     "test": "vitest run",
     "gen:api": "openapi-typescript openapi/openapi.json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
     "gen:api:live": "node scripts/fetch-openapi.mjs && npm run gen:api",
-    "gen:pwa-assets": "pwa-assets-generator"
+    "gen:pwa-assets": "pwa-assets-generator",
+    "gen:api:backend": "node scripts/export-openapi-from-backend.mjs && npm run gen:api"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
