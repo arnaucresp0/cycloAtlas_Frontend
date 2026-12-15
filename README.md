@@ -92,21 +92,33 @@ When the API runs on a different origin, add the web origin to the API's `CORS_O
 `SameSite=Strict`, so in production serve the web app and the API from the same site
 (e.g. `atlas.example.com` and `api.atlas.example.com`).
 
-## What's in Phase 0
+## What's in the app
 
-- **App shell:** routing (React Router), a grayscale theme with the UCI rainbow reserved for
-  "your" territory, a top bar on desktop and a bottom tab bar on phones, and an installable
-  PWA with an update prompt.
+- **App shell:** routing (React Router), a grayscale theme with the UCI colours reserved
+  for "your" territory, a top bar on desktop and a bottom tab bar on phones (Atlas, Data,
+  Connect, Account), and an installable PWA with an update prompt.
 - **Auth:** sign-in with the API's short-lived access token and rotating refresh cookie,
   a sign-up screen when registration is open, and an Account page listing signed-in
   devices with revoke and sign-out-everywhere. Guarded routes return you to the page you
   asked for after sign-in.
-- **Globe hero:** a MapLibre globe projection on a custom grayscale style. It spins from
-  space, flies in to frame the conquered area (filled, with a UCI rainbow edge), holds,
-  then pulls back out. With `prefers-reduced-motion` it only frames the area once.
-  `/map` uses the same globe as an interactive coverage map.
-- **Dashboard:** a black-and-white box docked under the hero, with area (km²), total
-  distance (km) and countries.
+- **Atlas (`/`):** a full-screen MapLibre globe on a custom grayscale style, always
+  interactive. A tour (the intro, and the resting animation) spins it from space, flies in
+  to frame your zones, holds and pulls back out. The first drag, scroll, pinch or key
+  press hands you the camera; after 60 s without input the tour resumes. "Frame my rides"
+  and "Play tour" sit top-left. With `prefers-reduced-motion` there's no tour: it frames
+  your zones once. Country names are small and fade out by zoom 5, where city names take
+  over. The old `/map` URL redirects here.
+- **Zones:** each separate polygon of your coverage is a zone, painted in one UCI colour
+  in a fixed order (blue, red, yellow, green, black) and numbered on the map from zoom 6.
+  The order was checked for colour-blind readers on the dark basemap; red and green are
+  close for deuteranopes, hence the numbers. Black can't show on dark land, so it comes
+  last and gets a light edge. See `features/map/zones.ts`.
+- **Dashboard:** a black-and-white box docked over the bottom of the Atlas, with area
+  (km²), total distance (km) and countries, linking to the Data page.
+- **Data (`/data`):** coverage figures and a list of zones (colour, number, area, share,
+  "Show on map", which opens the Atlas framed on that zone), then your rides from
+  `GET /activities`: totals, longest ride, distance per month over the last 12 months
+  (bar chart with a table view) and the latest rides.
 - **Connect your rides (`/connect`):** drag-and-drop GPX/FIT upload, Connect with Strava
   (the full OAuth round trip) and a Garmin card. After an import you see live progress
   for that batch and a list of recent imports, polled while any job is still running.
@@ -128,10 +140,11 @@ src/
     guards.tsx          <RequireAuth> / <PublicOnly> route wrappers
   app/                  router, layout shell, query client defaults
   features/
-    map/                GlobeMap, grayscale style, coverage layers, hero choreography
+    map/                GlobeMap, grayscale style, zones + coverage layers, globe tour
     stats/              stats types, metric registry, dashboard, data hooks (mock for now)
+    data/               Data page: ride aggregation, monthly chart, activities query
     connect/            upload, Strava, Garmin, ingestion-job progress, OAuth callback
-  pages/                home, map, account, login, register, 404
+  pages/                Atlas (home), account, login, register, 404
   mocks/                in-browser fake API for `npm run dev:mock` (dev only)
 ```
 
