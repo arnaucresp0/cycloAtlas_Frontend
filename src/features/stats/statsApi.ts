@@ -1,6 +1,7 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 
 import { config } from '@/config/env';
+import { polygonAreaKm2 } from '@/lib/geo';
 
 import { mockCoverage } from '../map/mockCoverage';
 
@@ -11,16 +12,19 @@ import type { CoverageStats } from './types';
  *
  * cycling-atlas-api does not expose stats or coverage yet (its Phase 1: area, distance and
  * country jobs). Until it does, VITE_USE_MOCK_STATS=true serves sample data. When the
- * endpoints ship: run `npm run gen:api:live`, then replace the `fetch*FromApi` bodies with
+ * endpoints ship: run `npm run gen:api:backend`, then replace the `fetch*FromApi` bodies with
  * typed `api.GET(...)` calls mapped onto these frontend types. Components don't change.
  */
 
 export type CoverageGeoJSON = FeatureCollection<Polygon | MultiPolygon>;
 
 const MOCK_STATS: CoverageStats = {
-  areaKm2: 5_812,
+  // Matches the sample map, so the Atlas and the Data page agree.
+  areaKm2: Math.round(
+    mockCoverage.features.reduce((sum, f) => sum + polygonAreaKm2(f.geometry.coordinates), 0),
+  ),
   distanceKm: 23_457,
-  countries: 3, // Spain, France, Andorra: consistent with the mock coverage
+  countries: 2, // Spain and France: consistent with the mock coverage
   computedAt: null,
   source: 'mock',
 };

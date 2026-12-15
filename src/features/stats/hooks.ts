@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { queryKeys } from '@/api/queryKeys';
 
+import { toZones, type Zones } from '../map/zones';
 import { fetchCoverage, fetchStats, NotAvailableYetError } from './statsApi';
 
 const noRetryIfUnavailable = (count: number, err: unknown) =>
@@ -23,4 +25,20 @@ export function useCoverage() {
     staleTime: 5 * 60_000,
     retry: noRetryIfUnavailable,
   });
+}
+
+const NO_ZONES: Zones = { type: 'FeatureCollection', features: [] };
+
+/**
+ * Coverage split into numbered, coloured zones. `undefined` while loading; empty when the
+ * coverage can't be loaded, so the map still works without it.
+ */
+export function useZones() {
+  const coverage = useCoverage();
+  const { data, isError } = coverage;
+  const zones = useMemo(
+    () => (data ? toZones(data) : isError ? NO_ZONES : undefined),
+    [data, isError],
+  );
+  return { zones, coverage };
 }

@@ -3,6 +3,7 @@ import type { Feature, FeatureCollection, Polygon } from 'geojson';
 /**
  * Placeholder "conquered area" until the API computes real coverage (backend Phase 1).
  * Organic blobs generated deterministically, so the hero looks plausible and stable.
+ * Five zones, so every UCI colour shows up.
  */
 
 function seeded(seed: number): () => number {
@@ -46,5 +47,7 @@ export const mockCoverage: FeatureCollection<Polygon> = {
     blob([2.3, 41.9], 34, 7), // Catalan pre-coastal range
     blob([3.05, 42.3], 13, 11), // Empordà
     blob([1.65, 42.38], 13, 23), // Pre-Pyrenees
+    blob([2.25, 42.72], 11, 31), // Roussillon (France)
+    blob([2.95, 39.62], 24, 5), // Mallorca
   ],
 };

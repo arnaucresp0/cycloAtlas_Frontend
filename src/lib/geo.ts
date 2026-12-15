@@ -51,3 +51,34 @@ export function computeBbox(fc: FeatureCollection): Bbox | null {
 export function bboxCenter([[w, s], [e, n]]: Bbox): [number, number] {
   return [(w + e) / 2, (s + n) / 2];
 }
+
+const EARTH_RADIUS_KM = 6371.0088;
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
+/** Area of a lon/lat ring on the sphere, in km² (orientation-independent). */
+function ringAreaKm2(ring: Position[]): number {
+  let total = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [lon1 = 0, lat1 = 0] = ring[i]!;
+    const [lon2 = 0, lat2 = 0] = ring[i + 1]!;
+    total += rad(lon2 - lon1) * (2 + Math.sin(rad(lat1)) + Math.sin(rad(lat2)));
+  }
+  return Math.abs((total * EARTH_RADIUS_KM * EARTH_RADIUS_KM) / 2);
+}
+
+/** Geodesic area of a polygon (outer ring minus holes), in km². Rings must be closed. */
+export function polygonAreaKm2(rings: Position[][]): number {
+  const [outer, ...holes] = rings;
+  if (!outer) return 0;
+  return Math.max(0, ringAreaKm2(outer) - holes.reduce((sum, h) => sum + ringAreaKm2(h), 0));
+}
+
+/** Bbox of a single polygon's outer ring. */
+export function polygonBbox(rings: Position[][]): Bbox | null {
+  return computeBbox({
+    type: 'FeatureCollection',
+    features: [
+      { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: rings } },
+    ],
+  });
+}
