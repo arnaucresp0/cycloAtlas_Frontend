@@ -1,12 +1,12 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 
 import { PublicOnly, RequireAuth } from '@/auth/guards';
 import ConnectRidesPage from '@/features/connect/ConnectRidesPage';
 import StravaCallbackPage from '@/features/connect/StravaCallbackPage';
+import DataPage from '@/features/data/DataPage';
 import AccountPage from '@/pages/AccountPage';
 import HomePage from '@/pages/HomePage';
 import LoginPage from '@/pages/LoginPage';
-import MapPage from '@/pages/MapPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RegisterPage from '@/pages/RegisterPage';
 
@@ -27,7 +27,9 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, path: '/', element: <HomePage /> },
-          { path: '/map', element: <MapPage /> },
+          { path: '/data', element: <DataPage /> },
+          // The explore map merged into the Atlas; keep old links working.
+          { path: '/map', element: <Navigate to="/" replace /> },
           { path: '/connect', element: <ConnectRidesPage /> },
           { path: '/account', element: <AccountPage /> },
           // Must match the API's STRAVA_REDIRECT_URI.

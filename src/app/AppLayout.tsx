@@ -7,7 +7,7 @@ import { ReloadPrompt } from '@/components/ReloadPrompt';
 
 const NAV = [
   { to: '/', label: 'Atlas', end: true },
-  { to: '/map', label: 'Map', end: false },
+  { to: '/data', label: 'Data', end: false },
   { to: '/connect', label: 'Connect', end: false },
   // On wide screens the user's name in the top bar links to /account instead.
   { to: '/account', label: 'Account', end: false, mobileOnly: true },

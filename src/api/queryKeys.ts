@@ -7,4 +7,5 @@ export const queryKeys = {
   connections: () => ['integrations'] as const,
   ingestionJobs: (limit: number) => ['ingestion-jobs', { limit }] as const,
   ingestionJobsAll: () => ['ingestion-jobs'] as const,
+  activities: () => ['activities'] as const,
 };

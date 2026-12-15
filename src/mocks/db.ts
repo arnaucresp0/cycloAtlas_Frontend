@@ -237,3 +237,58 @@ export function visibleJobs(now = Date.now()): Job[] {
     .map((m) => view(m, now))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
+
+// ----------------------------------------------------------------------------- activities
+
+type Activity = Schemas['ActivitySummary'];
+
+const RIDE_NAMES = [
+  'Morning ride',
+  'Lunch loop',
+  'Montseny climb',
+  'Coast road to Tossa',
+  'Gravel in the Gavarres',
+  'Recovery spin',
+  'Collsacabra',
+  'Sunday club ride',
+  'Rocacorba repeats',
+  'Evening ride',
+  'Empordà backroads',
+  'Serra de Tramuntana',
+];
+
+/**
+ * About 14 months of rides, more in summer, generated from a fixed seed so the Data page
+ * looks the same on every visit. Newest first, like the API.
+ */
+export function mockActivities(now = Date.now()): Activity[] {
+  let s = 20_261_215;
+  const rand = () => {
+    s = (s * 1_664_525 + 1_013_904_223) >>> 0;
+    return s / 2 ** 32;
+  };
+  const rides: Activity[] = [];
+  for (let daysAgo = 2; daysAgo < 430; daysAgo++) {
+    const start = new Date(now - daysAgo * DAY);
+    const month = start.getMonth();
+    const summer = month >= 4 && month <= 8;
+    if (rand() > (summer ? 0.42 : 0.24)) continue;
+    start.setHours(7 + Math.floor(rand() * 10), Math.floor(rand() * 60), 0, 0);
+    const weekend = start.getDay() === 0 || start.getDay() === 6;
+    const km = Math.round((weekend ? 70 + rand() * 110 : 25 + rand() * 45) * 10) / 10;
+    const source = rand() < 0.75 ? 'strava' : 'upload';
+    rides.push({
+      id: `00000000-0000-4000-8000-${String(daysAgo).padStart(12, '0')}`,
+      source,
+      external_id:
+        source === 'strava' ? String(12_000_000_000 + daysAgo * 37) : `ride-${daysAgo}.fit`,
+      name: RIDE_NAMES[Math.floor(rand() * RIDE_NAMES.length)]!,
+      sport_type: rand() < 0.15 ? 'GravelRide' : 'Ride',
+      start_time: start.toISOString(),
+      elapsed_time_s: Math.round((km / (22 + rand() * 6)) * 3600),
+      distance_m: km * 1000,
+      created_at: start.toISOString(),
+    });
+  }
+  return rides;
+}

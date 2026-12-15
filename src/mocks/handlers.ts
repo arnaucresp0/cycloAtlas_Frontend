@@ -131,6 +131,18 @@ export const handlers = [
     return job ? HttpResponse.json(job) : problem(404, 'Job not found');
   }),
 
+  // ------------------------------------------------------------------------- activities
+  http.get(`${API}/activities`, ({ request }) => {
+    if (!authorized(request)) return unauthorized();
+    const params = new URL(request.url).searchParams;
+    const limit = Number(params.get('limit') ?? 50);
+    const offset = Number(params.get('cursor') ?? 0); // the real cursor is opaque
+    const all = mock.mockActivities();
+    const items = all.slice(offset, offset + limit);
+    const next = offset + limit < all.length ? String(offset + limit) : null;
+    return HttpResponse.json({ items, next_cursor: next } satisfies Schemas['ActivityPage']);
+  }),
+
   // ------------------------------------------------------------------------- strava
   http.get(`${API}/integrations`, ({ request }) => {
     if (!authorized(request)) return unauthorized();
