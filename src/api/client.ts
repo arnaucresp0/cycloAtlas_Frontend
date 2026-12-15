@@ -1,6 +1,6 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 
-import { tokenStore } from '@/auth/tokenStore';
+import { getFreshAccessToken, refreshSession } from '@/auth/session';
 import { config } from '@/config/env';
 
 import { ApiError, messageFromBody } from './errors';
@@ -9,23 +9,30 @@ import type { components, paths } from './schema';
 /** Response/request models generated from the API's OpenAPI schema (`npm run gen:api`). */
 export type Schemas = components['schemas'];
 
+const RETRYABLE = new Set(['GET', 'HEAD']);
+
 const authMiddleware: Middleware = {
-  onRequest({ request }) {
-    const token = tokenStore.getAccessToken();
+  async onRequest({ request }) {
+    const token = await getFreshAccessToken();
     if (token) request.headers.set('Authorization', `Bearer ${token}`);
     return request;
   },
-  onResponse({ response, schemaPath }) {
-    // An expired or revoked token anywhere outside /auth ends the session.
-    if (response.status === 401 && !schemaPath.startsWith('/api/v1/auth/')) {
-      tokenStore.clear();
-    }
-    return response;
+  async onResponse({ request, response }) {
+    // A 401 on an authenticated call means the access token was rejected (revoked session,
+    // server restart with a new key…). Refresh once: if the session is gone this signs us
+    // out; if it worked, replay requests that have no body.
+    if (response.status !== 401 || !request.headers.has('Authorization')) return response;
+    const refreshed = await refreshSession().catch(() => false);
+    const token = await getFreshAccessToken();
+    if (!refreshed || !token || !RETRYABLE.has(request.method)) return response;
+    const retry = new Request(request);
+    retry.headers.set('Authorization', `Bearer ${token}`);
+    return fetch(retry);
   },
 };
 
 /** Typed client for cycling-atlas-api. Paths are the schema's, including `/api/v1`. */
-export const api = createClient<paths>({ baseUrl: config.apiBaseUrl });
+export const api = createClient<paths>({ baseUrl: config.apiBaseUrl, credentials: 'include' });
 api.use(authMiddleware);
 
 interface FetchResult<T> {

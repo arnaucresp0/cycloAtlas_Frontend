@@ -1,6 +1,7 @@
 /** Every TanStack Query key in one place, so invalidation stays consistent. */
 export const queryKeys = {
-  me: (token: string | null) => ['me', token] as const,
+  me: () => ['me'] as const,
+  sessions: () => ['auth-sessions'] as const,
   stats: () => ['stats'] as const,
   coverage: () => ['coverage'] as const,
   connections: () => ['integrations'] as const,

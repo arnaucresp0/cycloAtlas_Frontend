@@ -20,7 +20,10 @@ export interface AuthContextValue {
   state: AuthState;
   login: (email: string, password: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
-  logout: () => void;
+  /** Ends this device's session. */
+  logout: () => Promise<void>;
+  /** Ends every session of this user, on every device. */
+  logoutEverywhere: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

@@ -8,6 +8,10 @@ import { RouterProvider } from 'react-router';
 import { createQueryClient } from './app/queryClient';
 import { router } from './app/router';
 import { AuthProvider } from './auth/AuthProvider';
+import { bootstrapSession } from './auth/session';
+
+// Restore the session from the refresh cookie while the first render shows a spinner.
+void bootstrapSession();
 
 const queryClient = createQueryClient();
 
