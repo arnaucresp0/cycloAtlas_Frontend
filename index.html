@@ -10,6 +10,16 @@
     <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>Cycling Atlas</title>
+    <script>
+      // Apply a saved light theme before the first paint (see src/theme/theme.ts).
+      try {
+        if (localStorage.getItem('cycling-atlas.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+          document.querySelector('meta[name="color-scheme"]').content = 'light';
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

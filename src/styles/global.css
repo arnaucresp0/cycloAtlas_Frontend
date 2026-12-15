@@ -207,3 +207,10 @@ a {
   display: grid;
   place-items: center;
 }
+
+/* Square icon button for the theme switch. */
+.theme-toggle {
+  width: 2.75rem;
+  padding: 0;
+  flex-shrink: 0;
+}

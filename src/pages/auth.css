@@ -1,9 +1,10 @@
 .auth {
+  position: relative;
   min-height: 100%;
   display: grid;
   place-items: center;
   padding: calc(var(--space-6) + var(--safe-top)) var(--space-4) var(--space-6);
-  background: radial-gradient(ellipse at 50% 120%, #1c1c1c 0, #000 60%);
+  background: radial-gradient(ellipse at 50% 120%, var(--globe-placeholder) 0, var(--bg) 60%);
 }
 .auth__panel {
   width: 100%;
@@ -26,4 +27,10 @@
 .auth__switch {
   margin-top: var(--space-5);
   text-align: center;
+}
+
+.auth__theme {
+  position: absolute;
+  top: calc(var(--space-4) + var(--safe-top));
+  right: var(--space-4);
 }

@@ -13,7 +13,7 @@
   gap: var(--space-5);
   height: calc(var(--header-h) + var(--safe-top));
   padding: var(--safe-top) var(--space-4) 0;
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--overlay-bar);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--gray-200);
 }
@@ -132,7 +132,7 @@
   background: var(--white);
   color: var(--gray-0);
   border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow);
 }
 .reload-prompt .btn {
   min-height: 2.25rem;

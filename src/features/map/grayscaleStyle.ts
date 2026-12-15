@@ -1,29 +1,52 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
 import { config } from '@/config/env';
+import type { Theme } from '@/theme/theme';
 
 /**
  * Custom grayscale basemap on the OpenMapTiles vector schema (served by OpenFreeMap by
  * default; any OpenMapTiles-compatible TileJSON works via VITE_MAP_TILES_URL).
- * Globe projection with a dark atmosphere, so the hero reads as a planet in space.
+ * Globe projection with a soft atmosphere, so the Atlas reads as a planet in space.
+ * Two palettes, dark and light, follow the app theme.
  */
 
-const C = {
-  space: '#000000',
-  land: '#262626',
-  landcover: '#2d2d2d',
-  urban: '#303030',
-  water: '#0e0e0e',
-  waterway: '#121212',
-  border: '#6e6e6e',
-  borderMinor: '#444444',
-  roadMajor: '#5a5a5a',
-  roadMid: '#474747',
-  roadMinor: '#3a3a3a',
-  building: '#333333',
-  label: '#9a9a9a',
-  halo: '#0d0d0d',
-};
+const PALETTES = {
+  dark: {
+    space: '#000000',
+    horizon: '#1c1c1c',
+    land: '#262626',
+    landcover: '#2d2d2d',
+    urban: '#303030',
+    water: '#0e0e0e',
+    waterway: '#121212',
+    border: '#6e6e6e',
+    borderMinor: '#444444',
+    roadMajor: '#5a5a5a',
+    roadMid: '#474747',
+    roadMinor: '#3a3a3a',
+    building: '#333333',
+    label: '#9a9a9a',
+    halo: '#0d0d0d',
+  },
+  // The same map printed on white: water and roads a step darker than the land.
+  light: {
+    space: '#ffffff',
+    horizon: '#e4e4e4',
+    land: '#f0f0f0',
+    landcover: '#e8e8e8',
+    urban: '#e3e3e3',
+    water: '#d2d2d2',
+    waterway: '#cccccc',
+    border: '#8e8e8e',
+    borderMinor: '#b5b5b5',
+    roadMajor: '#bdbdbd',
+    roadMid: '#c9c9c9',
+    roadMinor: '#d6d6d6',
+    building: '#dcdcdc',
+    label: '#5c5c5c',
+    halo: '#f7f7f7',
+  },
+} satisfies Record<Theme, Record<string, string>>;
 
 const name: ExpressionSpecification = [
   'coalesce',
@@ -39,7 +62,8 @@ const zoomWidth = (stops: [number, number][]): ExpressionSpecification => [
   ...stops.flat(),
 ];
 
-export function buildGrayscaleStyle(): StyleSpecification {
+export function buildGrayscaleStyle(theme: Theme = 'dark'): StyleSpecification {
+  const C = PALETTES[theme];
   return {
     version: 8,
     name: 'Cycling Atlas grayscale',
@@ -47,7 +71,7 @@ export function buildGrayscaleStyle(): StyleSpecification {
     projection: { type: 'globe' },
     sky: {
       'sky-color': C.space,
-      'horizon-color': '#1c1c1c',
+      'horizon-color': C.horizon,
       'fog-color': C.space,
       'sky-horizon-blend': 0.6,
       'horizon-fog-blend': 0.6,

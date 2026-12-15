@@ -11,7 +11,7 @@
 .atlas__fallback {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 42%, #1e1e1e 0 24%, #000 25%);
+  background: radial-gradient(circle at 50% 42%, var(--globe-placeholder) 0 24%, var(--bg) 25%);
 }
 
 /* The dashboard floats over the bottom of the map; only the box itself takes input. */

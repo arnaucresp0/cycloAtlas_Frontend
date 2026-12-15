@@ -1,8 +1,14 @@
 /*
- * Cycling Atlas theme: grayscale UI. The only colour in the app is the UCI rainbow,
+ * Cycling Atlas theme: grayscale UI. The only colour in the app is the UCI palette,
  * reserved for the user's conquered territory, so it always reads as "yours".
+ *
+ * Dark is the default. [data-theme='light'] (set on <html> by src/theme/theme.ts, and
+ * before first paint by the inline script in index.html) flips the gray ramp, so every
+ * component that uses the tokens below follows without its own light-mode rules.
+ * --white means "maximum contrast ink" (white on dark, black on light).
  */
 :root {
+  color-scheme: dark;
   --gray-0: #000000;
   --gray-50: #0b0b0b;
   --gray-100: #141414;
@@ -35,6 +41,16 @@
   --danger: #ff6b6b;
   --ok: var(--gray-900);
 
+  /* Translucent panels over the map and page, and their shadow. */
+  --overlay: rgba(0, 0, 0, 0.7);
+  --overlay-soft: rgba(0, 0, 0, 0.55);
+  --overlay-bar: rgba(0, 0, 0, 0.85);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  /* Placeholder globe shown while the map loads. */
+  --globe-placeholder: #1e1e1e;
+  /* Yellow zones' edge: the fill stays UCI yellow; on light land the edge must darken. */
+  --zone-yellow-edge: var(--uci-yellow);
+
   --font-sans:
     'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -56,4 +72,29 @@
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --gray-0: #ffffff;
+  --gray-50: #f7f7f7;
+  --gray-100: #efefef;
+  --gray-200: #e4e4e4;
+  --gray-300: #d4d4d4;
+  --gray-400: #b8b8b8;
+  --gray-500: #8a8a8a;
+  --gray-600: #6b6b6b;
+  --gray-700: #4a4a4a;
+  --gray-800: #2b2b2b;
+  --gray-900: #121212;
+  --white: #000000;
+
+  --danger: #c62828;
+
+  --overlay: rgba(255, 255, 255, 0.82);
+  --overlay-soft: rgba(255, 255, 255, 0.7);
+  --overlay-bar: rgba(255, 255, 255, 0.9);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --globe-placeholder: #e6e6e6;
+  --zone-yellow-edge: #9c7a00;
 }

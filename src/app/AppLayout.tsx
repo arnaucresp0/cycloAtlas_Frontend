@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router';
 
 import { useAuth } from '@/auth/AuthContext';
 import { ReloadPrompt } from '@/components/ReloadPrompt';
+import { ThemeToggle } from '@/theme/ThemeToggle';
 
 const NAV = [
   { to: '/', label: 'Atlas', end: true },
@@ -43,6 +44,7 @@ export function AppLayout() {
               {user.display_name || user.email}
             </NavLink>
           )}
+          <ThemeToggle />
           <button
             type="button"
             className="btn btn--ghost topbar__logout"

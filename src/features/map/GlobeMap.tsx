@@ -11,8 +11,14 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { type Bbox, computeBbox } from '@/lib/geo';
+import { useTheme } from '@/theme/theme';
 
-import { addCoverageLayers, setCoverageData } from './coverageLayers';
+import {
+  addCoverageLayers,
+  COVERAGE_SOURCE,
+  coverageLayers,
+  setCoverageData,
+} from './coverageLayers';
 import { type FramePadding, spaceZoom, useGlobeTour } from './globeTour';
 import { buildGrayscaleStyle } from './grayscaleStyle';
 import type { Zones } from './zones';
@@ -59,6 +65,13 @@ export default function GlobeMap({
   const [failed, setFailed] = useState(() => !supportsWebGL());
   const data = zones ?? EMPTY;
   const bbox = useMemo(() => computeBbox(data), [data]);
+  const [theme] = useTheme();
+  // The map is created once; these refs give its callbacks the latest values.
+  const themeRef = useRef(theme);
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -67,7 +80,7 @@ export default function GlobeMap({
     try {
       instance = new MapLibreMap({
         container,
-        style: buildGrayscaleStyle(),
+        style: buildGrayscaleStyle(themeRef.current),
         center: [0, 20],
         zoom: spaceZoom(container.clientWidth, container.clientHeight),
         attributionControl: false,
@@ -81,7 +94,7 @@ export default function GlobeMap({
     // Bottom-right; pages with a docked panel lift it above with --map-bottom-inset.
     instance.addControl(new AttributionControl({ compact: true }), 'bottom-right');
     instance.on('load', () => {
-      addCoverageLayers(instance, EMPTY);
+      addCoverageLayers(instance, dataRef.current, themeRef.current);
       setMap(instance);
     });
     const resize = new ResizeObserver(() => instance.resize());
@@ -96,6 +109,23 @@ export default function GlobeMap({
   useEffect(() => {
     if (map) setCoverageData(map, data);
   }, [map, data]);
+
+  // Theme switch: swap the basemap in place (camera and tour carry on) and re-add the
+  // coverage on top with the new label colours.
+  useEffect(() => {
+    if (!map || themeRef.current === theme) return;
+    themeRef.current = theme;
+    map.setStyle(buildGrayscaleStyle(theme), {
+      transformStyle: (_previous, next) => ({
+        ...next,
+        sources: {
+          ...next.sources,
+          [COVERAGE_SOURCE]: { type: 'geojson', data: dataRef.current },
+        },
+        layers: [...next.layers, ...coverageLayers(theme)],
+      }),
+    });
+  }, [map, theme]);
 
   const tour = useGlobeTour(map, {
     bbox,
